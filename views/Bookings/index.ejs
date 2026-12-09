@@ -1,4 +1,62 @@
 <% layout("/layouts/boilerplate") %>
+<div class="row mt-4 mb-5">
+  <div class="col-6 offset-3">
+    <h3>My bookings</h3>
+    <hr />
+
+    <% if (bookings.length === 0) { %>
+      <p>You have no bookings yet. <a href="/listings">Browse listings</a></p>
+    <% } %>
+
+    <% for (let booking of bookings) { %>
+      <div class="card mb-3">
+        <div class="card-body">
+          <% if (booking.listing) { %>
+            <h5 class="card-title">
+              <a href="/listings/<%= booking.listing._id %>">
+                <%= booking.listing.title %>
+              </a>
+            </h5>
+          <% } else { %>
+            <h5 class="card-title">Listing no longer available</h5>
+          <% } %>
+
+          <p class="card-text">
+            <%= booking.checkIn.toDateString() %> →
+            <%= booking.checkOut.toDateString() %><br />
+            Guests: <%= booking.guests %><br />
+            Total: &#x20B9;<%= booking.totalPrice.toLocaleString("en-IN") %><br />
+            Status: <b><%= booking.status %></b><br />
+            Payment: <b><%= booking.paymentStatus || "pending" %></b>
+            <% if (booking.paymentId) { %>
+              (<small><code><%= booking.paymentId %></code></small>)
+            <% } %>
+          </p>
+
+          <div class="d-flex gap-2">
+            <% if (booking.status === "pending" && booking.listing) { %>
+              <a href="/bookings/<%= booking._id %>/pay" class="btn btn-sm btn-dark">Complete payment</a>
+            <% } %>
+            <% if (booking.status === "confirmed" || booking.status === "pending") { %>
+              <form method="POST" action="/bookings/<%= booking._id %>?_method=DELETE">
+                <button class="btn btn-sm btn-danger">Cancel booking</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+<!-- <% layout("/layouts/boilerplate") %>
 
 <div class="row mt-4 mb-5">
   <div class="col-lg-8 offset-lg-2">
@@ -63,4 +121,4 @@
       </div>
     <% } %>
   </div>
-</div>
+</div> -->

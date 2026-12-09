@@ -1,0 +1,30 @@
+<% layout("/layouts/boilerplate") %>
+<div class="row mt-4 mb-5">
+  <div class="col-6 offset-3">
+    <h3>Booking confirmed 🎉</h3>
+    <hr />
+
+    <p><b><%= booking.listing.title %></b></p>
+    <p>
+      <%= booking.listing.location %>, <%= booking.listing.country %>
+    </p>
+
+    <p>Check-in: <%= booking.checkIn.toDateString() %></p>
+    <p>Check-out: <%= booking.checkOut.toDateString() %></p>
+    <p>Guests: <%= booking.guests %></p>
+    <p class="fw-bold">
+      Total: &#x20B9;<%= booking.totalPrice.toLocaleString("en-IN") %>
+    </p>
+
+    <% if (booking.paymentId) { %>
+      <div class="alert alert-success">
+        <div><b>Payment Status:</b> <%= booking.paymentStatus %></div>
+        <div><b>Method:</b> <%= (booking.paymentMethod || "").toUpperCase() %></div>
+        <div><b>Transaction ID:</b> <code><%= booking.paymentId %></code></div>
+      </div>
+    <% } %>
+
+    <a href="/bookings" class="btn btn-dark">My bookings</a>
+    <a href="/listings" class="btn btn-outline-dark">Browse more</a>
+  </div>
+</div>

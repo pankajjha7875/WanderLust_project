@@ -1,0 +1,43 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="mb-5">
+  <%- include("./_nav.ejs", { active: "listings" }) %>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">All Listings (<%= listings.length %>)</h5>
+    <a href="/listings/new" class="btn btn-dark btn-sm">+ Add New Listing</a>
+  </div>
+
+  <% if (listings.length === 0) { %>
+    <p class="text-muted">No listings found.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Location</th>
+            <th>Price / night</th>
+            <th>Reviews</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let listing of listings) { %>
+            <tr>
+              <td><a href="/listings/<%= listing._id %>"><%= listing.title %></a></td>
+              <td><%= listing.location %>, <%= listing.country %></td>
+              <td>&#x20B9;<%= listing.price.toLocaleString("en-IN") %></td>
+              <td><%= listing.reviews ? listing.reviews.length : 0 %></td>
+              <td>
+                <form method="POST" action="/admin/listings/<%= listing._id %>?_method=DELETE" class="d-inline">
+                  <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

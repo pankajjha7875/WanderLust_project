@@ -1,0 +1,172 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row mt-4 mb-5">
+  <div class="col-lg-10 offset-lg-1">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h3 class="mb-1">Complete your payment</h3>
+        <span class="badge bg-warning text-dark">Demo Mode — No real money is charged</span>
+      </div>
+      <a href="/bookings" class="btn btn-outline-dark btn-sm">Pay later</a>
+    </div>
+    <hr />
+
+    <div class="row g-4">
+      <div class="col-md-7">
+        <div class="card border p-4 shadow-sm">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Choose payment method</h5>
+            <button type="button" id="fillDemoBtn" class="btn btn-sm btn-outline-secondary">
+              Fill Demo Details
+            </button>
+          </div>
+
+          <form action="/bookings/<%= booking._id %>/pay" method="POST" id="paymentForm">
+            <div class="btn-group w-100 mb-3" role="group" aria-label="Payment methods">
+              <input type="radio" class="btn-check" name="paymentMethod" id="methodCard" value="card" checked />
+              <label class="btn btn-outline-dark" for="methodCard">Card</label>
+
+              <input type="radio" class="btn-check" name="paymentMethod" id="methodUpi" value="upi" />
+              <label class="btn btn-outline-dark" for="methodUpi">UPI</label>
+
+              <input type="radio" class="btn-check" name="paymentMethod" id="methodNetbanking" value="netbanking" />
+              <label class="btn btn-outline-dark" for="methodNetbanking">NetBanking</label>
+            </div>
+
+            <div id="sectionCard">
+              <div class="mb-3">
+                <label for="cardName" class="form-label">Cardholder Name</label>
+                <input type="text" name="cardName" id="cardName" class="form-control" placeholder="e.g. Aarav Sharma" />
+              </div>
+              <div class="mb-3">
+                <label for="cardNumber" class="form-label">Card Number</label>
+                <input
+                  type="text"
+                  name="cardNumber"
+                  id="cardNumber"
+                  class="form-control"
+                  maxlength="19"
+                  placeholder="4242 4242 4242 4242"
+                />
+              </div>
+              <div class="row">
+                <div class="col-6 mb-3">
+                  <label for="expiry" class="form-label">Expiry (MM/YY)</label>
+                  <input type="text" name="expiry" id="expiry" class="form-control" maxlength="5" placeholder="12/28" />
+                </div>
+                <div class="col-6 mb-3">
+                  <label for="cvv" class="form-label">CVV</label>
+                  <input type="password" name="cvv" id="cvv" class="form-control" maxlength="4" placeholder="123" />
+                </div>
+              </div>
+            </div>
+
+            <div id="sectionUpi" class="d-none">
+              <div class="mb-3">
+                <label for="upiId" class="form-label">UPI ID</label>
+                <input type="text" name="upiId" id="upiId" class="form-control" placeholder="name@upi" />
+              </div>
+            </div>
+
+            <div id="sectionNetbanking" class="d-none">
+              <div class="mb-3">
+                <label for="bank" class="form-label">Select Bank</label>
+                <select name="bank" id="bank" class="form-select">
+                  <option value="">-- Choose a bank --</option>
+                  <option value="HDFC">HDFC Bank</option>
+                  <option value="ICICI">ICICI Bank</option>
+                  <option value="SBI">State Bank of India</option>
+                  <option value="AXIS">Axis Bank</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button type="submit" name="outcome" value="success" class="btn btn-dark flex-grow-1">
+                Pay &#x20B9;<%= booking.totalPrice.toLocaleString("en-IN") %>
+              </button>
+              <button type="submit" name="outcome" value="fail" class="btn btn-outline-danger">
+                Simulate Decline
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-5">
+        <div class="card border p-4 shadow-sm">
+          <h5 class="mb-3">Booking Summary</h5>
+          <p class="fw-semibold mb-1"><%= booking.listing.title %></p>
+          <p class="text-muted small mb-3">
+            <%= booking.listing.location %><% if (booking.listing.country) { %>, <%= booking.listing.country %><% } %>
+          </p>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Check-in</span>
+            <span><%= booking.checkIn.toDateString() %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Check-out</span>
+            <span><%= booking.checkOut.toDateString() %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Nights</span>
+            <span><%= nights %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Guests</span>
+            <span><%= booking.guests %></span>
+          </div>
+          <hr />
+          <div class="d-flex justify-content-between fw-bold fs-5">
+            <span>Total</span>
+            <span>&#x20B9;<%= booking.totalPrice.toLocaleString("en-IN") %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const sections = {
+      card: document.getElementById("sectionCard"),
+      upi: document.getElementById("sectionUpi"),
+      netbanking: document.getElementById("sectionNetbanking"),
+    };
+
+    const getMethod = () =>
+      document.querySelector('input[name="paymentMethod"]:checked').value;
+
+    function toggleSections() {
+      const active = getMethod();
+      Object.entries(sections).forEach(([key, el]) => {
+        el.classList.toggle("d-none", key !== active);
+      });
+    }
+
+    document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+      radio.addEventListener("change", toggleSections);
+    });
+
+    document.getElementById("cardNumber").addEventListener("input", function (e) {
+      const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+      e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    });
+
+    document.getElementById("fillDemoBtn").addEventListener("click", function () {
+      const active = getMethod();
+      if (active === "card") {
+        document.getElementById("cardName").value = "Demo Guest";
+        document.getElementById("cardNumber").value = "4242 4242 4242 4242";
+        document.getElementById("expiry").value = "12/28";
+        document.getElementById("cvv").value = "123";
+      } else if (active === "upi") {
+        document.getElementById("upiId").value = "demo@upi";
+      } else if (active === "netbanking") {
+        document.getElementById("bank").value = "HDFC";
+      }
+    });
+  })();
+</script>

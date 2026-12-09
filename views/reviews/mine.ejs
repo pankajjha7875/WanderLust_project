@@ -1,0 +1,63 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  .star-display {
+    color: #f5b301;
+    letter-spacing: 2px;
+  }
+  .review-card {
+    border: 1px solid #e5e5e5 !important;
+    border-radius: 0.75rem;
+  }
+</style>
+
+<div class="row mt-4 mb-5">
+  <div class="col-md-8 offset-md-2">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">My reviews</h3>
+      <a href="/listings" class="btn btn-outline-dark btn-sm">Browse listings</a>
+    </div>
+
+    <hr />
+
+    <% if (reviews.length === 0) { %>
+      <p class="text-muted">You haven't written any reviews yet. <a href="/listings">Explore stays</a></p>
+    <% } %>
+
+    <% for (let review of reviews) { %>
+      <% const listing = listingByReview[review._id.toString()]; %>
+      <div class="card review-card p-3 mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <% if (listing) { %>
+                <h5 class="card-title mb-1">
+                  <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark">
+                    <%= listing.title %>
+                  </a>
+                </h5>
+              <% } else { %>
+                <h5 class="card-title mb-1 text-muted">Listing no longer available</h5>
+              <% } %>
+              <% if (review.createdAt) { %>
+                <small class="text-muted"><%= new Date(review.createdAt).toDateString() %></small>
+              <% } %>
+            </div>
+
+            <% if (listing) { %>
+              <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE&from=mine">
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            <% } %>
+          </div>
+
+          <div class="star-display mb-1">
+            <% const rating = review.rating || 0; %>
+            <%= "★".repeat(rating) %><span style="color:#ccc"><%= "★".repeat(5 - rating) %></span>
+          </div>
+          <p class="card-text mb-0"><%= review.comment %></p>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>

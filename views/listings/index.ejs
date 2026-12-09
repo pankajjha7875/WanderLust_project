@@ -1,27 +1,121 @@
-<%layout("/layouts/boilerplate") %>
-<body>
-<!-- <h3>All Listings</h3> 
-<form method="GET"action="/listings/new">
-  <button>Create New Listing</button>
-</form> -->
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
-<% for(let listing of allListings) { %>
- <a href="/listings/<%=listing._id %>" class="listing-link">
-  <div class="card col">
-    <img src="<%= listing.image.url %>" 
-    class="card-img-top"
-     alt="<%= listing.title %>
-     "style="height: 20rem;">
-       <div class="card-img-overlay"></div>
-    <div class="card-body">
-      <p class="card-text">
-        <b><%= listing.title %></b><br />
-       ₹<%= listing.price.toLocaleString("en-IN") %>/night
-      </p>
+<% layout("/layouts/boilerplate") %>
+
+<%
+  const categories = [
+    { id: "trending", label: "Trending", icon: "fa-fire" },
+    { id: "beachfront", label: "Beachfront", icon: "fa-umbrella-beach" },
+    { id: "mountains", label: "Mountains", icon: "fa-mountain" },
+    { id: "cities", label: "Iconic Cities", icon: "fa-city" },
+    { id: "pools", label: "Amazing Pools", icon: "fa-person-swimming" },
+    { id: "camping", label: "Camping", icon: "fa-campground" },
+    { id: "castles", label: "Castles", icon: "fa-chess-rook" },
+    { id: "farms", label: "Farms", icon: "fa-tractor" },
+  ];
+  const qVal = typeof searchQuery !== "undefined" ? searchQuery : "";
+  const catVal = typeof activeCategory !== "undefined" ? activeCategory : "";
+  const sortVal = typeof sort !== "undefined" ? sort : "";
+%>
+
+<div class="filters-bar">
+  <div class="category-strip">
+    <a href="/listings<%= qVal ? '?q=' + encodeURIComponent(qVal) : '' %>" class="category-chip <%= !catVal ? 'active' : '' %>">
+      <i class="fa-solid fa-border-all"></i>
+      <span>All</span>
+    </a>
+    <% for (let cat of categories) { %>
+      <%
+        const params = new URLSearchParams();
+        if (qVal) params.set("q", qVal);
+        params.set("category", cat.id);
+        if (sortVal) params.set("sort", sortVal);
+      %>
+      <a href="/listings?<%= params.toString() %>" class="category-chip <%= catVal === cat.id ? 'active' : '' %>">
+        <i class="fa-solid <%= cat.icon %>"></i>
+        <span><%= cat.label %></span>
+      </a>
+    <% } %>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <form action="/listings" method="GET" class="d-flex align-items-center gap-2">
+      <% if (qVal) { %><input type="hidden" name="q" value="<%= qVal %>" /><% } %>
+      <% if (catVal) { %><input type="hidden" name="category" value="<%= catVal %>" /><% } %>
+      <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Sort listings">
+        <option value="" <%= !sortVal ? 'selected' : '' %>>Sort: Featured</option>
+        <option value="price_asc" <%= sortVal === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+        <option value="price_desc" <%= sortVal === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+      </select>
+    </form>
+
+    <div class="tax-toggle-box">
+      <div class="form-check form-switch m-0">
+        <input class="form-check-input" type="checkbox" role="switch" id="taxSwitch" />
+        <label class="form-check-label" for="taxSwitch">Display total after taxes</label>
+      </div>
     </div>
   </div>
-  </a>
-<% } %>
 </div>
-</body>
 
+<% if (qVal || catVal) { %>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="mb-0 text-muted">
+      Showing <b><%= allListings.length %></b> <%= allListings.length === 1 ? "stay" : "stays" %>
+      <% if (qVal) { %> for "<b><%= qVal %></b>"<% } %>
+      <% if (catVal) { %> in <b><%= catVal %></b><% } %>
+    </p>
+    <a href="/listings" class="btn btn-sm btn-outline-dark">Clear filters</a>
+  </div>
+<% } %>
+
+<% if (allListings.length === 0) { %>
+  <div class="text-center py-5">
+    <h5>No stays found</h5>
+    <p class="text-muted">Try adjusting your search or clearing the active filters.</p>
+    <a href="/listings" class="btn btn-dark btn-sm">Show all stays</a>
+  </div>
+<% } else { %>
+  <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4 mb-5">
+    <% for (let listing of allListings) { %>
+      <a href="/listings/<%= listing._id %>" class="listing-link">
+        <div class="card col h-100">
+          <img
+            src="<%= listing.image.url %>"
+            class="card-img-top"
+            alt="<%= listing.title %>"
+            style="height: 20rem;"
+          />
+          <div class="card-img-overlay"></div>
+          <div class="card-body pt-2">
+            <p class="card-text mb-0">
+              <b><%= listing.title %></b><br />
+              <small class="text-muted"><%= listing.location %>, <%= listing.country %></small><br />
+              <span class="listing-price" data-base-price="<%= listing.price %>">
+                &#x20B9;<%= listing.price.toLocaleString("en-IN") %>
+              </span>
+              <span class="text-muted">/ night</span>
+              <small class="tax-note text-muted d-none">(incl. 18% GST)</small>
+            </p>
+          </div>
+        </div>
+      </a>
+    <% } %>
+  </div>
+<% } %>
+
+<script>
+  (function () {
+    const taxSwitch = document.getElementById("taxSwitch");
+    if (!taxSwitch) return;
+    taxSwitch.addEventListener("change", function () {
+      const withTax = taxSwitch.checked;
+      document.querySelectorAll(".listing-price").forEach((el) => {
+        const base = Number(el.dataset.basePrice || 0);
+        const shown = withTax ? Math.round(base * 1.18) : base;
+        el.textContent = "\u20B9" + shown.toLocaleString("en-IN");
+      });
+      document.querySelectorAll(".tax-note").forEach((el) => {
+        el.classList.toggle("d-none", !withTax);
+      });
+    });
+  })();
+</script>

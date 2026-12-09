@@ -1,0 +1,46 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="mb-5">
+  <%- include("./_nav.ejs", { active: "reviews" }) %>
+
+  <h5 class="mb-3">All Reviews (<%= reviews.length %>)</h5>
+  <% if (reviews.length === 0) { %>
+    <p class="text-muted">No reviews found.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Listing</th>
+            <th>Author</th>
+            <th>Rating</th>
+            <th>Comment</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let r of reviews) { %>
+            <% const listing = listingByReview[r._id.toString()]; %>
+            <tr>
+              <td>
+                <% if (listing) { %>
+                  <a href="/listings/<%= listing._id %>"><%= listing.title %></a>
+                <% } else { %>
+                  <span class="text-muted">Unknown</span>
+                <% } %>
+              </td>
+              <td><%= r.author ? r.author.username : "Anonymous" %></td>
+              <td><%= r.rating %> / 5</td>
+              <td><%= r.comment %></td>
+              <td>
+                <form method="POST" action="/admin/reviews/<%= r._id %>?_method=DELETE" class="d-inline">
+                  <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

@@ -1,0 +1,68 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="mb-5">
+  <%- include("./_nav.ejs", { active: "bookings" }) %>
+
+  <h5 class="mb-3">All Bookings (<%= bookings.length %>)</h5>
+  <% if (bookings.length === 0) { %>
+    <p class="text-muted">No bookings found.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Listing</th>
+            <th>User</th>
+            <th>Dates</th>
+            <th>Guests</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let b of bookings) { %>
+            <tr>
+              <td>
+                <% if (b.listing) { %>
+                  <a href="/listings/<%= b.listing._id %>"><%= b.listing.title %></a>
+                <% } else { %>
+                  <span class="text-muted">Deleted listing</span>
+                <% } %>
+              </td>
+              <td><%= b.user ? b.user.username : "Unknown" %></td>
+              <td><%= b.checkIn.toDateString() %> → <%= b.checkOut.toDateString() %></td>
+              <td><%= b.guests %></td>
+              <td>&#x20B9;<%= b.totalPrice.toLocaleString("en-IN") %></td>
+              <td>
+                <span class="badge <%= b.paymentStatus === 'paid' ? 'bg-success' : (b.paymentStatus === 'refunded' ? 'bg-info text-dark' : 'bg-warning text-dark') %>">
+                  <%= b.paymentStatus || 'pending' %>
+                </span>
+                <% if (b.paymentMethod) { %>
+                  <small class="text-muted d-block"><%= b.paymentMethod.toUpperCase() %></small>
+                <% } %>
+              </td>
+              <td>
+                <span class="badge <%= b.status === 'confirmed' ? 'bg-success' : (b.status === 'pending' ? 'bg-warning text-dark' : 'bg-secondary') %>">
+                  <%= b.status %>
+                </span>
+              </td>
+              <td class="text-nowrap">
+                <form method="POST" action="/admin/bookings/<%= b._id %>/status?_method=PATCH" class="d-inline">
+                  <input type="hidden" name="status" value="<%= b.status === 'confirmed' ? 'cancelled' : 'confirmed' %>" />
+                  <button class="btn btn-sm btn-outline-dark">
+                    <%= b.status === 'confirmed' ? 'Cancel' : 'Confirm' %>
+                  </button>
+                </form>
+                <form method="POST" action="/admin/bookings/<%= b._id %>?_method=DELETE" class="d-inline">
+                  <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

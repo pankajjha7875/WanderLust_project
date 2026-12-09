@@ -1,0 +1,48 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="mb-5">
+  <%- include("./_nav.ejs", { active: "users" }) %>
+
+  <h5 class="mb-3">All Users (<%= users.length %>)</h5>
+  <% if (users.length === 0) { %>
+    <p class="text-muted">No users found.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let u of users) { %>
+            <tr>
+              <td><%= u.username %></td>
+              <td><%= u.email %></td>
+              <td>
+                <span class="badge <%= u.role === 'admin' ? 'bg-danger' : 'bg-secondary' %>">
+                  <%= u.role || 'user' %>
+                </span>
+              </td>
+              <td>
+                <% if (currentUser && u._id.toString() === currentUser._id.toString()) { %>
+                  <span class="text-muted small">Current user</span>
+                <% } else { %>
+                  <form method="POST" action="/admin/users/<%= u._id %>/role?_method=PATCH" class="d-inline">
+                    <input type="hidden" name="role" value="<%= u.role === 'admin' ? 'user' : 'admin' %>" />
+                    <button class="btn btn-sm btn-outline-dark">
+                      <%= u.role === 'admin' ? 'Make User' : 'Make Admin' %>
+                    </button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

@@ -1,118 +1,555 @@
 <% layout("/layouts/boilerplate") %>
-<div class="row mt-3">
-    <div class="col-8 offset-3">
-        </div>
-<div class="card col-6 offset-3 show-card mt-4">
-    <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="<%= listing.title %>">
-  <div class="card-body">
-    <p class="card-text">
-       <b><%= listing.title %></b><br />
-       <%= listing.description %><br />
-       Price:&#x20B9;<%= listing.price.toLocaleString("en-IN") %><br />
-       Location: <%= listing.location %><br />
-         Country: <%= listing.country %>
-    </p>
-  </div>
-</div>
-<br>
-</div>
-<div class="btns">
-<a 
-    href="/listings/<%= listing._id %>/edit" 
-    class="btn btn-dark col-1 offset-3 edit-btn">
-    Edit</a>
-<form 
-method="POST"
-action="/listings/<%=listing._id%>?_method=DELETE">
-    <button 
-     class="btn btn-dark edit-btn offset-5">
-        Delete
-    </button>
-</form>
-</div>
 
-<!-- ===== Booking ===== -->
+<style>
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fe424d;
+    color: #fff;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .star-input {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 4px;
+  }
+  .star-input input { display: none; }
+  .star-input label {
+    font-size: 2rem;
+    color: #ccc;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .star-input input:checked ~ label,
+  .star-input label:hover,
+  .star-input label:hover ~ label { color: #f5b301; }
+  .star-display { color: #f5b301; letter-spacing: 2px; }
+  .review-card {
+    border: 1px solid #e8e8e8 !important;
+    border-radius: 0.75rem;
+  }
+</style>
+
+<%
+  const reviews = listing.reviews || [];
+  const totalReviews = reviews.length;
+  const avgRating = totalReviews
+    ? (reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / totalReviews).toFixed(1)
+    : null;
+  const ratingCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  reviews.forEach((r) => {
+    ratingCounts[r.rating] = (ratingCounts[r.rating] || 0) + 1;
+  });
+  const hostName = listing.owner ? listing.owner.username : "Wanderlust Host";
+  const isOwner = currentUser && listing.owner && listing.owner._id.equals(currentUser._id);
+%>
+
 <div class="row mt-4 mb-5">
-  <div class="col-6 offset-3">
-    <hr />
-    <h4>Book this stay</h4>
+  <div class="col-lg-10 offset-lg-1">
+    <!-- ===== Header: Title, Rating, Share & Save ===== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+      <div>
+        <h2 class="fw-bold mb-1"><%= listing.title %></h2>
+        <div class="d-flex flex-wrap align-items-center gap-2 text-muted small">
+          <% if (avgRating) { %>
+            <span class="text-dark fw-semibold">
+              <i class="fa-solid fa-star text-warning"></i> <%= avgRating %>
+            </span>
+            <span>&middot;</span>
+            <a href="#reviews-section" class="text-dark fw-semibold text-decoration-underline">
+              <%= totalReviews %> <%= totalReviews === 1 ? "review" : "reviews" %>
+            </a>
+          <% } else { %>
+            <span class="text-dark fw-semibold"><i class="fa-solid fa-star text-warning"></i> New</span>
+          <% } %>
+          <span>&middot;</span>
+          <a href="#map-section" class="text-dark text-decoration-underline">
+            <%= listing.location %><% if (listing.country) { %>, <%= listing.country %><% } %>
+          </a>
+        </div>
+      </div>
 
-    <% if (currentUser) { %>
-      <form
-        action="/listings/<%= listing._id %>/bookings"
-        method="POST"
-        class="needs-validation"
-        novalidate
-      >
-        <div class="mb-3">
-          <label for="checkIn" class="form-label">Check-in</label>
-          <input type="date" name="booking[checkIn]" id="checkIn" class="form-control" required />
-          <div class="invalid-feedback">Please choose a check-in date.</div>
+      <div class="d-flex gap-2">
+        <button type="button" id="shareBtn" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+          <i class="fa-solid fa-arrow-up-from-bracket me-1"></i>
+          <span id="shareLabel">Share</span>
+        </button>
+        <button
+          type="button"
+          id="saveBtn"
+          class="btn btn-outline-dark btn-sm rounded-pill px-3"
+          data-listing-id="<%= listing._id %>"
+        >
+          <i class="fa-regular fa-heart me-1" id="saveIcon"></i>
+          <span id="saveLabel">Save</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== Hero Image ===== -->
+    <div class="mb-4">
+      <img
+        src="<%= listing.image.url %>"
+        class="airbnb-hero-img shadow-sm"
+        alt="<%= listing.title %>"
+      />
+    </div>
+
+    <!-- ===== 2-Column Details + Sticky Reserve Card ===== -->
+    <div class="row g-4 mb-4">
+      <!-- Left: Host, Highlights, Description, Amenities -->
+      <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center pb-3 border-bottom">
+          <div>
+            <h4 class="mb-1">Entire stay hosted by <%= hostName %></h4>
+            <small class="text-muted">Verified listing &middot; Instant booking</small>
+          </div>
+          <span class="avatar"><%= hostName.charAt(0) %></span>
         </div>
 
-        <div class="mb-3">
-          <label for="checkOut" class="form-label">Check-out</label>
-          <input type="date" name="booking[checkOut]" id="checkOut" class="form-control" required />
-          <div class="invalid-feedback">Please choose a check-out date.</div>
+        <% if (isOwner) { %>
+          <div class="d-flex gap-2 my-3">
+            <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark btn-sm px-3">
+              <i class="fa-regular fa-pen-to-square me-1"></i> Edit Listing
+            </a>
+            <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+              <button class="btn btn-outline-danger btn-sm px-3">
+                <i class="fa-regular fa-trash-can me-1"></i> Delete Listing
+              </button>
+            </form>
+          </div>
+        <% } %>
+
+        <!-- Highlights -->
+        <div class="py-3 border-bottom d-flex flex-column gap-3">
+          <div class="d-flex align-items-start gap-3">
+            <i class="fa-solid fa-door-open fs-5 mt-1"></i>
+            <div>
+              <div class="fw-semibold">Self check-in</div>
+              <small class="text-muted">Check yourself in smoothly on arrival day.</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3">
+            <i class="fa-solid fa-location-dot fs-5 mt-1"></i>
+            <div>
+              <div class="fw-semibold">Great location</div>
+              <small class="text-muted">Located in <%= listing.location %><% if (listing.country) { %>, <%= listing.country %><% } %>.</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3">
+            <i class="fa-regular fa-calendar-check fs-5 mt-1"></i>
+            <div>
+              <div class="fw-semibold">Free cancellation</div>
+              <small class="text-muted">Cancel anytime from My Bookings with instant refund in demo checkout.</small>
+            </div>
+          </div>
         </div>
 
-        <div class="mb-3">
-          <label for="guests" class="form-label">Guests</label>
-          <input
-            type="number"
-            name="booking[guests]"
-            id="guests"
-            class="form-control"
-            min="1"
-            value="1"
-            required
-          />
+        <!-- Description -->
+        <div class="py-3 border-bottom">
+          <h5 class="mb-2">About this place</h5>
+          <p class="mb-0 text-secondary" style="line-height: 1.65;"><%= listing.description %></p>
         </div>
 
-        <p id="bookingTotal" class="fw-bold"></p>
+        <!-- Amenities -->
+        <div class="py-3">
+          <h5 class="mb-3">What this place offers</h5>
+          <div class="row g-2 text-secondary">
+            <div class="col-sm-6"><i class="fa-solid fa-wifi me-2 text-dark"></i>Fast Wi-Fi</div>
+            <div class="col-sm-6"><i class="fa-solid fa-square-parking me-2 text-dark"></i>Free parking</div>
+            <div class="col-sm-6"><i class="fa-solid fa-snowflake me-2 text-dark"></i>Air conditioning</div>
+            <div class="col-sm-6"><i class="fa-solid fa-kitchen-set me-2 text-dark"></i>Kitchen</div>
+            <div class="col-sm-6"><i class="fa-solid fa-laptop me-2 text-dark"></i>Dedicated workspace</div>
+            <div class="col-sm-6"><i class="fa-solid fa-tv me-2 text-dark"></i>TV &amp; entertainment</div>
+          </div>
+        </div>
+      </div>
 
-        <button class="btn btn-success">Book Now</button>
-      </form>
+      <!-- Right: Sticky Booking Card -->
+      <div class="col-lg-5">
+        <div class="card booking-sticky-card p-4">
+          <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <div>
+              <span class="fs-4 fw-bold">&#x20B9;<%= listing.price.toLocaleString("en-IN") %></span>
+              <span class="text-muted"> / night</span>
+            </div>
+            <small class="text-muted">
+              <i class="fa-solid fa-star text-warning"></i>
+              <%= avgRating ? `${avgRating} (${totalReviews})` : "New" %>
+            </small>
+          </div>
 
-      <script>
-        (function () {
-          const pricePerNight = <%= listing.price || 0 %>;
-          const checkIn = document.getElementById("checkIn");
-          const checkOut = document.getElementById("checkOut");
-          const total = document.getElementById("bookingTotal");
+          <% if (currentUser) { %>
+            <form
+              action="/listings/<%= listing._id %>/bookings"
+              method="POST"
+              class="needs-validation"
+              novalidate
+            >
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label for="checkIn" class="form-label small fw-semibold mb-1">CHECK-IN</label>
+                  <input type="date" name="booking[checkIn]" id="checkIn" class="form-control" required />
+                  <div class="invalid-feedback">Choose check-in.</div>
+                </div>
+                <div class="col-6">
+                  <label for="checkOut" class="form-label small fw-semibold mb-1">CHECKOUT</label>
+                  <input type="date" name="booking[checkOut]" id="checkOut" class="form-control" required />
+                  <div class="invalid-feedback">Choose check-out.</div>
+                </div>
+              </div>
 
-          const today = new Date().toISOString().split("T")[0];
-          checkIn.min = today;
-          checkOut.min = today;
+              <div class="mb-3">
+                <label for="guests" class="form-label small fw-semibold mb-1">GUESTS</label>
+                <input type="number" name="booking[guests]" id="guests" class="form-control" min="1" value="1" required />
+              </div>
 
-          function update() {
-            if (checkIn.value) {
-              const next = new Date(checkIn.value);
-              next.setDate(next.getDate() + 1);
-              checkOut.min = next.toISOString().split("T")[0];
-            }
-            if (checkIn.value && checkOut.value) {
-              const nights = Math.round(
-                (new Date(checkOut.value) - new Date(checkIn.value)) / 86400000
-              );
-              if (nights > 0) {
-                total.textContent =
-                  nights + " night(s) x \u20B9" + pricePerNight.toLocaleString("en-IN") +
-                  " = \u20B9" + (nights * pricePerNight).toLocaleString("en-IN");
-                return;
-              }
-            }
-            total.textContent = "";
-          }
+              <div id="bookingBreakdown" class="d-none border-top pt-3 mb-3 small">
+                <div class="d-flex justify-content-between mb-1">
+                  <span id="bookingNightsLine" class="text-muted"></span>
+                  <span id="bookingSubtotal"></span>
+                </div>
+                <div class="d-flex justify-content-between fw-bold fs-6 pt-2 border-top">
+                  <span>Total</span>
+                  <span id="bookingTotal"></span>
+                </div>
+              </div>
 
-          checkIn.addEventListener("change", update);
-          checkOut.addEventListener("change", update);
-        })();
-      </script>
-    <% } else { %>
-      <p><a href="/login">Log in</a> to book this stay.</p>
-    <% } %>
+              <button class="btn btn-airbnb w-100 py-2">Reserve</button>
+              <p class="text-center text-muted small mt-2 mb-0">Proceeds to simulated checkout</p>
+            </form>
+
+            <script>
+              (function () {
+                const pricePerNight = <%= listing.price || 0 %>;
+                const checkIn = document.getElementById("checkIn");
+                const checkOut = document.getElementById("checkOut");
+                const breakdown = document.getElementById("bookingBreakdown");
+                const nightsLine = document.getElementById("bookingNightsLine");
+                const subtotal = document.getElementById("bookingSubtotal");
+                const total = document.getElementById("bookingTotal");
+
+                const today = new Date().toISOString().split("T")[0];
+                checkIn.min = today;
+                checkOut.min = today;
+
+                function update() {
+                  if (checkIn.value) {
+                    const next = new Date(checkIn.value);
+                    next.setDate(next.getDate() + 1);
+                    checkOut.min = next.toISOString().split("T")[0];
+                  }
+                  if (checkIn.value && checkOut.value) {
+                    const nights = Math.round(
+                      (new Date(checkOut.value) - new Date(checkIn.value)) / 86400000
+                    );
+                    if (nights > 0) {
+                      const amount = "\u20B9" + (nights * pricePerNight).toLocaleString("en-IN");
+                      nightsLine.textContent =
+                        "\u20B9" + pricePerNight.toLocaleString("en-IN") + " x " + nights + " night(s)";
+                      subtotal.textContent = amount;
+                      total.textContent = amount;
+                      breakdown.classList.remove("d-none");
+                      return;
+                    }
+                  }
+                  breakdown.classList.add("d-none");
+                }
+
+                checkIn.addEventListener("change", update);
+                checkOut.addEventListener("change", update);
+              })();
+            </script>
+          <% } else { %>
+            <a href="/login" class="btn btn-airbnb w-100 py-2">Log in to reserve</a>
+            <p class="text-center text-muted small mt-2 mb-0">Sign in to choose dates and book this stay.</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <!-- ===== Reviews ===== -->
+    <div id="reviews-section" class="mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">
+          <i class="fa-solid fa-star text-warning me-1"></i>
+          <%= avgRating ? `${avgRating} · ${totalReviews} ${totalReviews === 1 ? "review" : "reviews"}` : "No reviews yet" %>
+        </h4>
+        <a href="/listings/<%= listing._id %>/reviews" class="btn btn-outline-dark btn-sm">
+          Show all <%= totalReviews %> <%= totalReviews === 1 ? "review" : "reviews" %>
+        </a>
+      </div>
+
+      <% if (totalReviews > 0) { %>
+        <div class="row g-2 mb-4 p-3 bg-light rounded-3">
+          <% for (let star = 5; star >= 1; star--) { %>
+            <% const count = ratingCounts[star] || 0; %>
+            <% const pct = Math.round((count / totalReviews) * 100); %>
+            <div class="col-md-6 d-flex align-items-center gap-2">
+              <span class="small text-nowrap" style="width: 36px;"><%= star %> &#9733;</span>
+              <div class="progress flex-grow-1" style="height: 6px;">
+                <div class="progress-bar bg-dark" style="width: <%= pct %>%"></div>
+              </div>
+              <span class="small text-muted text-end" style="width: 24px;"><%= count %></span>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+
+      <% if (currentUser) { %>
+        <div class="card review-card p-3 mb-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="avatar"><%= currentUser.username.charAt(0) %></span>
+            <span class="fw-semibold">Leave a review as <%= currentUser.username %></span>
+          </div>
+
+          <form
+            id="reviewForm"
+            action="/listings/<%= listing._id %>/reviews"
+            method="POST"
+            novalidate
+          >
+            <div class="mb-3">
+              <label class="form-label d-block mb-1">Rating</label>
+              <div class="star-input">
+                <input type="radio" id="star5" name="review[rating]" value="5" required />
+                <label for="star5" title="5 stars">&#9733;</label>
+                <input type="radio" id="star4" name="review[rating]" value="4" />
+                <label for="star4" title="4 stars">&#9733;</label>
+                <input type="radio" id="star3" name="review[rating]" value="3" />
+                <label for="star3" title="3 stars">&#9733;</label>
+                <input type="radio" id="star2" name="review[rating]" value="2" />
+                <label for="star2" title="2 stars">&#9733;</label>
+                <input type="radio" id="star1" name="review[rating]" value="1" />
+                <label for="star1" title="1 star">&#9733;</label>
+              </div>
+              <div class="text-danger small d-none" id="ratingError">Please select a rating.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="comment" class="form-label">Comment</label>
+              <textarea
+                name="review[comment]"
+                id="comment"
+                rows="3"
+                class="form-control"
+                placeholder="Share your experience..."
+                required
+              ></textarea>
+              <div class="invalid-feedback">Please write a comment.</div>
+            </div>
+
+            <button class="btn btn-dark btn-sm px-3">Submit review</button>
+          </form>
+
+          <script>
+            (function () {
+              const form = document.getElementById("reviewForm");
+              const ratingError = document.getElementById("ratingError");
+              form.addEventListener("submit", function (e) {
+                const hasRating = form.querySelector('input[name="review[rating]"]:checked');
+                ratingError.classList.toggle("d-none", !!hasRating);
+                if (!form.checkValidity() || !hasRating) {
+                  e.preventDefault();
+                  form.classList.add("was-validated");
+                }
+              });
+            })();
+          </script>
+        </div>
+      <% } else { %>
+        <p class="mb-4"><a href="/login">Log in</a> to leave a review.</p>
+      <% } %>
+
+      <% if (totalReviews === 0) { %>
+        <p class="text-muted">No reviews yet. Be the first to review this stay.</p>
+      <% } else { %>
+        <div class="row g-3">
+          <% for (let review of reviews) { %>
+            <div class="col-md-6">
+              <div class="card review-card p-3 h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                      <span class="avatar">
+                        <%= review.author ? review.author.username.charAt(0) : "?" %>
+                      </span>
+                      <div>
+                        <div class="fw-semibold">
+                          <%= review.author ? review.author.username : "Anonymous" %>
+                        </div>
+                        <% if (review.createdAt) { %>
+                          <small class="text-muted"><%= new Date(review.createdAt).toDateString() %></small>
+                        <% } %>
+                      </div>
+                    </div>
+
+                    <div class="star-display mb-1">
+                      <%= "★".repeat(review.rating) %><span style="color:#ccc"><%= "★".repeat(5 - review.rating) %></span>
+                    </div>
+                    <p class="card-text mb-2"><%= review.comment %></p>
+                  </div>
+
+                  <% if (currentUser && review.author && review.author._id.equals(currentUser._id)) { %>
+                    <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                      <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <hr class="my-4" />
+
+    <!-- ===== Map ===== -->
+    <div id="map-section" class="mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+        <div>
+          <h4 class="mb-0">Where you'll be</h4>
+          <p class="text-muted mb-0"><%= listing.location %><% if (listing.country) { %>, <%= listing.country %><% } %></p>
+        </div>
+        <select id="mapStyleSelect" class="form-select form-select-sm w-auto mt-2 mt-sm-0" aria-label="Map style">
+          <option value="mapbox://styles/mapbox/light-v11" selected>Light</option>
+          <option value="mapbox://styles/mapbox/streets-v12">Streets</option>
+          <option value="mapbox://styles/mapbox/outdoors-v12">Outdoors</option>
+          <option value="mapbox://styles/mapbox/satellite-streets-v12">Satellite</option>
+          <option value="mapbox://styles/mapbox/dark-v11">Dark</option>
+        </select>
+      </div>
+      <div id="map"></div>
+    </div>
   </div>
 </div>
 
+<script>
+  (function () {
+    const shareBtn = document.getElementById("shareBtn");
+    const shareLabel = document.getElementById("shareLabel");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText(window.location.href);
+          }
+          shareLabel.textContent = "Copied!";
+          setTimeout(() => { shareLabel.textContent = "Share"; }, 2000);
+        } catch (e) {}
+      });
+    }
 
+    const saveBtn = document.getElementById("saveBtn");
+    const saveIcon = document.getElementById("saveIcon");
+    const saveLabel = document.getElementById("saveLabel");
+    if (saveBtn) {
+      const id = saveBtn.dataset.listingId;
+      const key = "wanderlust_saved";
+      const readSaved = () => {
+        try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return []; }
+      };
+      const renderSaved = (isSaved) => {
+        saveIcon.className = isSaved ? "fa-solid fa-heart text-danger me-1" : "fa-regular fa-heart me-1";
+        saveLabel.textContent = isSaved ? "Saved" : "Save";
+      };
+      renderSaved(readSaved().includes(id));
+      saveBtn.addEventListener("click", () => {
+        const list = readSaved();
+        const idx = list.indexOf(id);
+        if (idx === -1) list.push(id);
+        else list.splice(idx, 1);
+        localStorage.setItem(key, JSON.stringify(list));
+        renderSaved(idx === -1);
+      });
+    }
+  })();
+</script>
+
+<script>
+  (async function () {
+    const mapToken = <%- JSON.stringify(process.env.MAP_TOKEN || "") %>;
+    const listingTitle = <%- JSON.stringify(listing.title || "") %>;
+    const listingPlace = <%- JSON.stringify([listing.location, listing.country].filter(Boolean).join(", ")) %>;
+    const listingPrice = <%- JSON.stringify(Number(listing.price || 0)) %>;
+    const mapEl = document.getElementById("map");
+
+    if (!mapToken) {
+      mapEl.innerHTML =
+        '<p class="text-muted p-3 border rounded">Map could not be loaded: MAP_TOKEN is not set (restart your server if you just updated .env).</p>';
+      return;
+    }
+
+    if (typeof mapboxgl === "undefined") {
+      mapEl.innerHTML =
+        '<p class="text-muted p-3 border rounded">Map could not be loaded: Mapbox GL JS script failed to load. Check your internet connection or browser blockers.</p>';
+      return;
+    }
+
+    let coords = [77.209, 28.6139];
+    if (listingPlace) {
+      try {
+        const res = await fetch(
+          `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(listingPlace)}.json?limit=1&access_token=${encodeURIComponent(mapToken)}`
+        );
+        const data = await res.json();
+        if (data.features && data.features.length > 0) {
+          coords = data.features[0].center;
+        }
+      } catch (err) {
+        console.warn("Geocoding failed, using fallback coordinates:", err);
+      }
+    }
+
+    mapboxgl.accessToken = mapToken;
+    const styleSelect = document.getElementById("mapStyleSelect");
+    const map = new mapboxgl.Map({
+      container: "map",
+      style: styleSelect ? styleSelect.value : "mapbox://styles/mapbox/light-v11",
+      center: coords,
+      zoom: 9,
+    });
+
+    if (styleSelect) {
+      styleSelect.addEventListener("change", (e) => {
+        map.setStyle(e.target.value);
+      });
+    }
+
+    map.addControl(new mapboxgl.NavigationControl());
+
+    const popupEl = document.createElement("div");
+    popupEl.className = "p-1";
+    const titleEl = document.createElement("h6");
+    titleEl.className = "mb-1 fw-bold";
+    titleEl.textContent = listingTitle;
+    const placeEl = document.createElement("div");
+    placeEl.className = "text-muted small mb-1";
+    placeEl.textContent = listingPlace;
+    const priceEl = document.createElement("div");
+    priceEl.className = "fw-semibold small mb-1";
+    priceEl.textContent = `\u20B9${listingPrice.toLocaleString("en-IN")} / night`;
+    const noteEl = document.createElement("small");
+    noteEl.className = "text-muted";
+    noteEl.textContent = "Exact location provided after booking";
+    popupEl.append(titleEl, placeEl, priceEl, noteEl);
+
+    const popup = new mapboxgl.Popup({ offset: 25, closeOnClick: false }).setDOMContent(popupEl);
+
+    const marker = new mapboxgl.Marker({ color: "#fe424d" })
+      .setLngLat(coords)
+      .setPopup(popup)
+      .addTo(map);
+
+    marker.togglePopup();
+  })();
+</script>

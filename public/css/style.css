@@ -176,3 +176,138 @@ font-weight: 400 !important;
   padding: 3rem 1rem;
   color: #777;
 }
+
+/* ===== Map ===== */
+#map {
+  height: 400px;
+  width: 100%;
+  border-radius: 0.75rem;
+}
+
+/* ===== Airbnb Search & Filters ===== */
+.airbnb-search {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  padding: 0.25rem 0.35rem 0.25rem 1rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s ease;
+  max-width: 440px;
+  width: 100%;
+}
+
+.airbnb-search:focus-within {
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+}
+
+.airbnb-search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 0.92rem;
+}
+
+.airbnb-search-btn {
+  background: #fe424d;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.airbnb-search-btn:hover {
+  background: #e03540;
+  color: #fff;
+}
+
+.filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0 1rem;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.category-strip {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.category-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-decoration: none;
+  color: #666;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.category-chip:hover,
+.category-chip.active {
+  color: #222;
+  border-bottom-color: #222;
+}
+
+.category-chip i {
+  font-size: 1.15rem;
+}
+
+.tax-toggle-box {
+  border: 1px solid #ddd;
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* ===== Airbnb Show Page ===== */
+.airbnb-hero-img {
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+.booking-sticky-card {
+  position: sticky;
+  top: 6rem;
+  border: 1px solid #e5e5e5 !important;
+  border-radius: 1rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.btn-airbnb {
+  background-color: #fe424d;
+  border-color: #fe424d;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-airbnb:hover {
+  background-color: #e03540;
+  border-color: #e03540;
+  color: #fff;
+}

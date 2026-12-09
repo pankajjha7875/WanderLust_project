@@ -1,0 +1,66 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="mb-5">
+  <%- include("./_nav.ejs", { active: "dashboard" }) %>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border p-3 text-center">
+        <small class="text-muted">Listings</small>
+        <div class="fs-3 fw-bold"><%= stats.listingCount %></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border p-3 text-center">
+        <small class="text-muted">Bookings</small>
+        <div class="fs-3 fw-bold"><%= stats.bookingCount %></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border p-3 text-center">
+        <small class="text-muted">Users</small>
+        <div class="fs-3 fw-bold"><%= stats.userCount %></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border p-3 text-center">
+        <small class="text-muted">Confirmed Revenue</small>
+        <div class="fs-3 fw-bold">&#x20B9;<%= stats.totalRevenue.toLocaleString("en-IN") %></div>
+      </div>
+    </div>
+  </div>
+
+  <h5 class="mb-3">Recent Bookings (<%= stats.reviewCount %> total reviews)</h5>
+  <% if (recentBookings.length === 0) { %>
+    <p class="text-muted">No bookings yet.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Listing</th>
+            <th>Guest</th>
+            <th>Dates</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let b of recentBookings) { %>
+            <tr>
+              <td><%= b.listing ? b.listing.title : "Deleted listing" %></td>
+              <td><%= b.user ? b.user.username : "Unknown" %></td>
+              <td><%= b.checkIn.toDateString() %> → <%= b.checkOut.toDateString() %></td>
+              <td>&#x20B9;<%= b.totalPrice.toLocaleString("en-IN") %></td>
+              <td>
+                <span class="badge <%= b.status === 'confirmed' ? 'bg-success' : 'bg-secondary' %>">
+                  <%= b.status %>
+                </span>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>

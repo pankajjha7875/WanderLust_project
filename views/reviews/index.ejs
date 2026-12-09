@@ -1,0 +1,111 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fe424d;
+    color: #fff;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .star-display {
+    color: #f5b301;
+    letter-spacing: 2px;
+  }
+  .review-card {
+    border: 1px solid #e5e5e5 !important;
+    border-radius: 0.75rem;
+  }
+</style>
+
+<div class="row mt-4 mb-5">
+  <div class="col-md-8 offset-md-2">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h3 class="mb-1">Reviews for <%= listing.title %></h3>
+        <p class="text-muted mb-0">
+          <%= listing.location %><% if (listing.country) { %>, <%= listing.country %><% } %>
+        </p>
+      </div>
+      <a href="/listings/<%= listing._id %>" class="btn btn-outline-dark btn-sm">Back to listing</a>
+    </div>
+
+    <hr />
+
+    <% if (total > 0) { %>
+      <div class="row align-items-center mb-4 p-3 bg-light rounded-3">
+        <div class="col-sm-4 text-center mb-3 mb-sm-0">
+          <div class="display-5 fw-bold"><%= average %></div>
+          <div class="star-display mb-1">
+            <% const rounded = Math.round(Number(average)); %>
+            <%= "★".repeat(rounded) %><span style="color:#ccc"><%= "★".repeat(5 - rounded) %></span>
+          </div>
+          <small class="text-muted"><%= total %> <%= total === 1 ? "review" : "reviews" %></small>
+        </div>
+
+        <div class="col-sm-8">
+          <% for (let star = 5; star >= 1; star--) { %>
+            <% const count = counts[star] || 0; %>
+            <% const pct = Math.round((count / total) * 100); %>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="small text-nowrap" style="width: 42px;"><%= star %> ★</span>
+              <div class="progress flex-grow-1" style="height: 8px;">
+                <div
+                  class="progress-bar bg-warning"
+                  role="progressbar"
+                  style="width: <%= pct %>%"
+                  aria-valuenow="<%= pct %>"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                ></div>
+              </div>
+              <span class="small text-muted text-end" style="width: 28px;"><%= count %></span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% } else { %>
+      <p class="text-muted">No reviews yet. <a href="/listings/<%= listing._id %>">Be the first to leave one</a>.</p>
+    <% } %>
+
+    <% for (let review of reviews) { %>
+      <div class="card review-card p-3 mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar">
+                <%= review.author ? review.author.username.charAt(0) : "?" %>
+              </span>
+              <div>
+                <div class="fw-semibold">
+                  <%= review.author ? review.author.username : "Anonymous" %>
+                </div>
+                <% if (review.createdAt) { %>
+                  <small class="text-muted"><%= new Date(review.createdAt).toDateString() %></small>
+                <% } %>
+              </div>
+            </div>
+
+            <% if (currentUser && review.author && review.author._id.equals(currentUser._id)) { %>
+              <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            <% } %>
+          </div>
+
+          <div class="star-display mb-1">
+            <% const rating = review.rating || 0; %>
+            <%= "★".repeat(rating) %><span style="color:#ccc"><%= "★".repeat(5 - rating) %></span>
+          </div>
+          <p class="card-text mb-0"><%= review.comment %></p>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
