@@ -25,7 +25,9 @@ const listingController = require("./Controller/listings.js");
 const app = express();
 const PORT = process.env.PORT || 8080;
 const dbUrl =
-  process.env.ATLASDB_URL;
+  process.env.ATLASDB_URL ||
+  process.env.MONGO_URL ||
+  "mongodb://127.0.0.1:27017/Wanderlust";
 
 // ===== Database =====
 mongoose
@@ -43,12 +45,13 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
-const sessionSecret = process.env.SESSION_SECRET || "wanderlust-secret";
+const sessionSecret =
+  process.env.SECRET || process.env.SESSION_SECRET || "wanderlust-secret";
 
 const store = MongoStore.create({
   mongoUrl: dbUrl,
   dbName: "Wanderlust",
-  cryptoAdapter: createWebCryptoAdapter({ secret: process.env.SECRET }),
+  cryptoAdapter: createWebCryptoAdapter({ secret: sessionSecret }),
   touchAfter: 24 * 3600,
 });
 
@@ -60,7 +63,7 @@ app.use(cookieParser());
 app.use(
   session({
     store,
-    secret: process.env.SECRET,
+    secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
     cookie: {

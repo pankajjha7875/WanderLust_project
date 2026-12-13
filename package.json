@@ -1,7 +1,4 @@
 {
-  "engines":{
-    "node":"26.14.0"
-  },
   "name": "mezor_project",
   "version": "1.0.0",
   "description": "",
