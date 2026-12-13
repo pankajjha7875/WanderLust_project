@@ -13,6 +13,7 @@ const session = require("express-session");
 const { MongoStore, createWebCryptoAdapter } = require("connect-mongo");
 const flash = require("connect-flash");
 const ExpressError = require("./utils/ExpressError.js");
+const { getSessionSecret, getJwtSecret } = require("./utils/secrets.js");
 const User = require("./modals/User.js");
 
 const userRouter = require("./routes/user.js");
@@ -45,8 +46,10 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
-const sessionSecret =
-  process.env.SECRET || process.env.SESSION_SECRET || "wanderlust-secret";
+const sessionSecret = getSessionSecret();
+if (!process.env.JWT_SECRET) {
+  console.warn("Warning: JWT_SECRET is not set; using fallback secret.");
+}
 
 const store = MongoStore.create({
   mongoUrl: dbUrl,
@@ -82,7 +85,7 @@ app.use(async (req, res, next) => {
   const token = req.cookies.token;
   if (token) {
     try {
-      const payload = jwt.verify(token, process.env.JWT_SECRET);
+      const payload = jwt.verify(token, getJwtSecret());
       req.user = await User.findById(payload.id);
     } catch (e) {
       res.clearCookie("token");

@@ -1,8 +1,9 @@
 const jwt = require("jsonwebtoken");
 const User = require("../modals/User.js");
+const { getJwtSecret } = require("../utils/secrets.js");
 
 const issueToken = (res, user) => {
-  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+  const token = jwt.sign({ id: user._id }, getJwtSecret(), {
     expiresIn: "7d",
   });
   res.cookie("token", token, {
