@@ -1,6 +1,6 @@
 <% layout("/layouts/boilerplate") %>
 <div class="row mt-4 mb-5">
-  <div class="col-6 offset-3">
+  <div class="col-12 col-md-8 offset-md-2">
     <h3>My bookings</h3>
     <hr />
 
@@ -29,11 +29,11 @@
             Status: <b><%= booking.status %></b><br />
             Payment: <b><%= booking.paymentStatus || "pending" %></b>
             <% if (booking.paymentId) { %>
-              (<small><code><%= booking.paymentId %></code></small>)
+              (<small><code class="text-break"><%= booking.paymentId %></code></small>)
             <% } %>
           </p>
 
-          <div class="d-flex gap-2">
+          <div class="d-flex flex-wrap gap-2">
             <% if (booking.status === "pending" && booking.listing) { %>
               <a href="/bookings/<%= booking._id %>/pay" class="btn btn-sm btn-dark">Complete payment</a>
             <% } %>

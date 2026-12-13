@@ -1,15 +1,23 @@
-.body{
+html,
+body {
   font-family: "Plus Jakarta Sans", sans-serif !important;
-  display:flex;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  display: flex;
   flex-direction: column;
-  min-height:100vh;
+  min-height: 100vh;
 }
-.container{
-    flex:1;
+
+.container {
+  flex: 1;
 }
-.navbar{
-    height:5rem;
-    background-color:white;
+
+.navbar {
+  min-height: 5rem;
+  background-color: white;
 }
 .fa-compass{
     color:#fe424d;
@@ -27,26 +35,30 @@ color:#222222;
     text-decoration:underline;
 }
 .f-info-links,
-.f-info-socials,.f-info-brand{
-    width: 100%;
-    vertical-align: middle;
-    display:flex;
-    align-items: center;
-     justify-content:center;
+.f-info-socials,
+.f-info-brand {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
 }
 
-.f-info-socials i{
-     font-size:1.2rem;
-     margin-right:1rem;
+.f-info-socials i {
+  font-size: 1.2rem;
 }
-.f-info{
-    text-align:center;
-    height:8rem;
-    display:flex;
-    background-color:#ebebeb;
-    flex-wrap:wrap;
-    justify-content:center;
-    align-items:space-evenly;
+
+.f-info {
+  text-align: center;
+  min-height: 8rem;
+  padding: 1rem;
+  display: flex;
+  background-color: #ebebeb;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
 }
 /*Cards*/
 .card{
@@ -181,7 +193,9 @@ font-weight: 400 !important;
 #map {
   height: 400px;
   width: 100%;
+  max-width: 100%;
   border-radius: 0.75rem;
+  overflow: hidden;
 }
 
 /* ===== Airbnb Search & Filters ===== */
@@ -207,6 +221,7 @@ font-weight: 400 !important;
   outline: none;
   background: transparent;
   width: 100%;
+  min-width: 0;
   font-size: 0.92rem;
 }
 
@@ -245,6 +260,10 @@ font-weight: 400 !important;
   align-items: center;
   gap: 1.4rem;
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  -webkit-overflow-scrolling: touch;
   padding-bottom: 0.25rem;
 }
 
@@ -280,7 +299,7 @@ font-weight: 400 !important;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.85rem;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 /* ===== Airbnb Show Page ===== */
@@ -310,4 +329,42 @@ font-weight: 400 !important;
   background-color: #e03540;
   border-color: #e03540;
   color: #fff;
+}
+
+/* ===== Mobile & Tablet Stability ===== */
+.listing-card-img {
+  height: 20rem;
+}
+
+@media (max-width: 991.98px) {
+  .booking-sticky-card {
+    position: static;
+  }
+
+  .navbar .airbnb-search {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .listing-card-img {
+    height: 15rem;
+  }
+
+  .airbnb-hero-img {
+    max-height: 260px;
+  }
+
+  #map {
+    height: 280px;
+  }
+
+  .filters-controls {
+    width: 100%;
+  }
+
+  .tax-toggle-box {
+    width: 100%;
+    justify-content: center;
+  }
 }
